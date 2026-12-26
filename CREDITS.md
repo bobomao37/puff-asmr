@@ -1,4 +1,4 @@
-# Puff! ASMR · 番茄碎尸案 · 声音来源
+# Puff! ASMR · 角色配音台 · 声音来源
 
 本版使用以下 18 个来源的拟音，取自 Freesound 的 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 录音。左侧是作品中的材料名，链接指向原作。表中的材料是声音设计用的比喻，例如碎糖壳使用了干蛋壳录音，并非所有声音都来自实物捏捏。
 
@@ -21,4 +21,6 @@
 17. 漏气 · [Rubber Stretch Rip 1.wav by mickdow](https://freesound.org/people/mickdow/sounds/253327/)
 18. 碰杯 · [Glass Tapped By Fingernail.wav by RutgerMuller](https://freesound.org/people/RutgerMuller/sounds/51038/)
 
-果肉取自第 6 条的另外两次揉动，爆浆取自第 8 条的三次不同挤压。上述 23 个选段来自公开 HQ 试听文件，并非原始无损录音。选段经剪辑、重采样和电平调整后，与旧版 9 个角色短音一起打包。表中的许可仅指所列原始素材。
+木鱼的五次敲击取自第 4 条，果肉与爆浆分别取自第 6、8 条，橘猫引擎源于第 15 条，撕开声取自第 13 条。发条、哽咽、嚎哭与熄火等是第 17 条橡胶录音的分段拟音。
+
+本版含 35 个来自上述 HQ 试听文件的剪辑与 9 个旧版角色短音，共 44 段。网页先载入 24 kHz 单声道轻量包，再切换到 44.1 kHz 立体声包；两者共用同一时间表。并非原始无损录音。许可仅适用于所列原始素材。

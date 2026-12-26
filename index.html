@@ -389,6 +389,43 @@ body[data-theme="1"]{--ink:#201f1b;--extra:#ffc629;--stock:#fcf6e4;--key:#e63922
  #cuts button{height:32px;grid-template-rows:30px}
  #cuts small{display:none}
 }
+#dub{grid-template-columns:40px 1fr 40px 40px}
+#mixOpen{border-left:1px solid}
+#cuts [data-lock] small:after{content:" · 锁"}
+#mixer{width:490px;padding:14px 18px;border:2px solid;border-radius:3px;max-height:94dvh}
+#mixer h2{margin:0 0 6px;font-size:19px}
+#mixRows>div{border-top:1px solid;padding:4px 0 9px}
+.mixLane,#mixTools{display:flex;align-items:center;gap:8px}
+.mixLane b{font-size:14px;white-space:nowrap}
+.mixLane input{flex:1;min-width:0;accent-color:var(--key);height:32px}
+.mixLane output{width:55px;text-align:right;font:700 13px Consolas,monospace}
+.mixLane button{height:37px;width:34px}
+.mixLane button[aria-pressed=false] svg:last-child,.mixLane button[aria-pressed=true] svg:first-child{display:none}
+.mixLane button[aria-pressed=true]{color:var(--key)}
+.mixKeys{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mixKeys button{height:34px;font-size:14px;border:1px solid #463b3038}
+.mixKeys [aria-pressed=true],#mixListen{background:var(--ink);color:var(--stock)}
+#mixer button:disabled{opacity:.32;cursor:default}
+#mixTools{position:sticky;bottom:-14px;background:var(--stock);padding:9px 0;border-top:2px solid}
+#mixTools button{height:42px;min-width:40px;gap:5px}
+#mixTools svg,.mixLane svg{width:17px;height:17px}
+#mixListen{flex:1}
+@media(max-height:650px){
+ #mixRows>div{padding:1px 0 4px}
+ .mixKeys{grid-template-columns:repeat(5,1fr);gap:2px}
+ .mixLane button,.mixLane input{height:30px}
+ .mixKeys button{height:28px;font-size:13px}
+ #mixTools{padding:4px 0}
+}
+body:has(#dubPlay[data-live]) #mixListen svg:first-child,body:not(:has(#dubPlay[data-live])) #mixListen svg+svg{display:none}
+@media(max-width:370px),(max-height:490px){
+ #dub{grid-template-columns:33px 1fr 33px 33px}
+ #cuts button{gap:1px;grid-template-columns:auto}
+ #cuts svg{display:none}
+ #cuts small{grid-column:1;text-align:center}
+ #mixer{padding:11px}
+ #mixTools{gap:3px;font-size:13px}
+}
 #demo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 [data-bobo] #issues,[data-bobo] .arrow{display:none}
 [data-bobo] #name{transform:rotate(-3deg);background:var(--extra);border:none;padding:0 8px}
@@ -913,6 +950,30 @@ SOFTWARE.
 </svg>
 </button>
  <div id="cuts"></div>
+ <button id="mixOpen" title="分层调音与锁定"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-sliders-vertical"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 8h4" />
+  <path d="M12 21v-9" />
+  <path d="M12 8V3" />
+  <path d="M17 16h4" />
+  <path d="M19 12V3" />
+  <path d="M19 21v-5" />
+  <path d="M3 14h4" />
+  <path d="M5 10V3" />
+  <path d="M5 21v-7" />
+</svg>
+</button>
  <button id="dubDice" title="换一套配音"><!-- @license lucide-static v1.94.0 - ISC -->
 <svg aria-hidden="true"
   class="lucide lucide-dices"
@@ -1150,6 +1211,151 @@ SOFTWARE.
 <button id="leave" hidden>退出试验</button>
 <div id="decision" hidden><button id="decline">结束</button><button id="repeat">再来一只</button></div>
 </main>
+<template id="lockTemplate"><button><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-lock-keyhole-open"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="16" r="1" />
+  <rect width="18" height="12" x="3" y="10" rx="2" />
+  <path d="M7 10V7a5 5 0 0 1 9.33-2.5" />
+</svg>
+<!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-lock-keyhole"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="16" r="1" />
+  <rect x="3" y="10" width="18" height="12" rx="2" />
+  <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+</svg>
+</button></template>
+<dialog id="mixer" aria-labelledby="mixTitle">
+ <h2><span id="mixTitle"></span><button title="关闭"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-x"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg>
+</button></h2>
+ <div id="mixRows"></div>
+ <div id="mixTools">
+  <button id="mixUndo" title="和上一版互换"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-arrow-left-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 3 4 7l4 4" />
+  <path d="M4 7h16" />
+  <path d="m16 21 4-4-4-4" />
+  <path d="M20 17H4" />
+</svg>
+A/B</button>
+  <button id="mixReset" title="恢复角色原声"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-rotate-ccw"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</svg>
+</button>
+  <button id="mixRoll" title="随机未锁定的声音"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-dices"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="12" height="12" x="2" y="10" rx="2" ry="2" />
+  <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" />
+  <path d="M6 18h.01" />
+  <path d="M10 14h.01" />
+  <path d="M15 6h.01" />
+  <path d="M18 9h.01" />
+</svg>
+</button>
+  <button id="mixListen"><!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</svg>
+<!-- @license lucide-static v1.94.0 - ISC -->
+<svg aria-hidden="true"
+  class="lucide lucide-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+</svg>
+试听组合</button>
+ </div>
+</dialog>
 <dialog id="atelier" aria-labelledby="atelierName">
  <h2 id="atelierName">啵啵怪调音台<button title="关闭"><!-- @license lucide-static v1.94.0 - ISC -->
 <svg aria-hidden="true"
@@ -1562,10 +1768,10 @@ for(const [k,v] of Object.entries(data.get('prefs',{})))if(Object.hasOwn(default
 let theme=clamp(+(query.get('theme')??1)|0,0,2),toy=clamp(+query.get('toy')|0,0,3),field=query.get('mode')==='field',mat=1;
 let issue=clamp((+query.get('issue')|0)-1,0,2),bobo=false;
 const issues=[
- {title:'菜场失控',en:'MARKET MELTDOWN',bg:'#fcf6e4',ink:'#201f1b',accent:'#e63922',extra:'#ffc629',set:['','','番茄碎尸案','茄子有内鬼','洋葱先哭了','西瓜已读不回','#ffb59e','#dec4f3','#ffdf76','#bed69d'],base:14,first:4,
- lines:['我有不在场证明。','我就说吧。','我还没切呢……','嗯。'],labels:['案发现场','幕后军师','泪腺劳模','社交省电王']},
- {title:'动物开会',en:'THE LOUD TABLE',bg:'#e5eff9',ink:'#152e94',accent:'#1c45be',extra:'#fc6233',set:['','','鹅笑到失声','蟹不服','猪事上头','橘座有意见','#adc5fd','#ffbba5','#ffcad0','#ffdb80'],base:18,first:8,
- lines:['再讲一遍！我还要笑！','我横着走怎么了！','你看我一眼就好。','你最好有事。'],labels:['气氛组长','嘴硬冠军','头号粉丝','冷场主任']},
+ {title:'菜场失控',en:'MARKET MELTDOWN',bg:'#fcf6e4',ink:'#201f1b',accent:'#e63922',extra:'#ffc629',set:['','','番茄碎尸案','电子功德茄','洋葱审讯室','西瓜开盲盒','#ffb59e','#dec4f3','#ffdf76','#bed69d'],base:14,first:4,
+ lines:['我有不在场证明。','施主，手速慢点。','我一个字都不会说。','熟不熟，敲了才知道。'],labels:['案发现场','幕后军师','泪腺劳模','社交省电王']},
+ {title:'动物开会',en:'THE LOUD TABLE',bg:'#e5eff9',ink:'#152e94',accent:'#1c45be',extra:'#fc6233',set:['','','鹅笑到失声','蟹不服','猪事上头','橘猫发动机','#adc5fd','#ffbba5','#ffcad0','#ffdb80'],base:18,first:8,
+ lines:['再讲一遍！我还要笑！','我横着走怎么了！','你看我一眼就好。','这辆猫，手动挡。'],labels:['气氛组长','嘴硬冠军','头号粉丝','冷场主任']},
  {title:'初版回印',en:'FIRST IMPRESSIONS',bg:'#f9f5e7',ink:'#24221d',accent:'#dc3326',extra:'#ffcf33',set:editions[1],base:4,first:0,
  lines:['我可没偷看。','路上堵云。','今天也没等到你。','别碰，我绷得住。'],labels:['菜场密探','迟到惯犯','苦情主角','强装镇定派']}
 ];
@@ -1590,9 +1796,7 @@ let lowPower=!!(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)
 const state=()=>({theme,item:keyOf()});
 let trial=null;
 
-// Original nonmusical textures from studio.html. A decaying one-shot cannot serve as a water bed.
 function mkB(ac,s,fn){const n=Math.ceil(ac.sampleRate*s),b=ac.createBuffer(1,n,ac.sampleRate);fn(b.getChannelData(0),n,ac.sampleRate);return b;}
-// Continuous texture buffers
 const bGran=(ac,s,d,sh)=>mkB(ac,s,(dt,n)=>{for(let i=0;i<n;i++)if(Math.random()<d){let a=Math.random()*2-1,j=i+1;dt[i]=a;while(a>.01&&j<n){dt[j]+=(Math.random()*2-1)*a;a*=sh;j++;}}});
 const bBrn=(ac,s)=>mkB(ac,s,(d,n)=>{let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5;}});
 const bSilk=(ac,s)=>mkB(ac,s,(d,n)=>{for(let i=0;i<n;i++)if(Math.random()<.18){const a=.2+Math.random()*.3;let dc=1,j=i;while(dc>.01&&j<n){d[j]+=a*dc*(Math.random()*2-1);dc*=.72;j++;}}});
@@ -1610,7 +1814,6 @@ function bEvRain(ac){const sz=.2+Math.random()*.8,f=400+(1-sz)*2000;return mkB(a
 function bEvHeartbeat(ac){return mkB(ac,.55,(d,n,sr)=>{const lub=Math.floor(sr*.055);for(let k=0;k<lub&&k<n;k++){const env=Math.exp(-k/(sr*.018))*(1-Math.exp(-k/(sr*.003)));d[k]=.85*env*(Math.sin(2*Math.PI*55*k/sr)+.35*Math.sin(2*Math.PI*110*k/sr));}const dp=Math.floor(sr*.19),dub=Math.floor(sr*.035);for(let k=0;k<dub&&dp+k<n;k++){const env=Math.exp(-k/(sr*.012))*(1-Math.exp(-k/(sr*.002)));d[dp+k]=.55*env*(Math.sin(2*Math.PI*70*k/sr)+.2*Math.sin(2*Math.PI*140*k/sr));}});}
 function bEvPing(ac,f1){const f2=f1*(2.756+Math.random()*.2);return mkB(ac,.5,(d,n,sr)=>{for(let k=0;k<n;k++){const e1=Math.exp(-k/(sr*.1)),e2=Math.exp(-k/(sr*.045));d[k]=.65*(e1*.6*Math.sin(2*Math.PI*f1*k/sr)+e2*.4*Math.sin(2*Math.PI*f2*k/sr));}});}
 function bEvWood(ac){const f=180+Math.random()*200;return mkB(ac,.18,(d,n,sr)=>{const dur=Math.floor(sr*.15);for(let k=0;k<dur&&k<n;k++){const env=Math.exp(-k/(sr*.03));d[k]=.75*env*(.7*Math.sin(2*Math.PI*f*k/sr)+.3*Math.sin(2*Math.PI*f*2.76*k/sr));}});}
-// Play a single event sound
 function playEvent(buf,gainVal,panVal,delay=0){
   if(!AC||!buf)return;
   const src=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner();
@@ -1618,7 +1821,6 @@ function playEvent(buf,gainVal,panVal,delay=0){
   src.connect(g);g.connect(p);p.connect(bus);
   src.start(AC.currentTime+delay);src.onended=()=>{try{src.disconnect();g.disconnect();p.disconnect();}catch(e){}};
 }
-// Check and fire event sounds based on RATE intervals
 function maybeEvent(m,norm,panVal,side){
   if(norm<.05)return;
   const k=m+side,now=Date.now();
@@ -1632,7 +1834,6 @@ function maybeEvent(m,norm,panVal,side){
   else if(m==='metal'){const f=1200+norm*1500+Math.random()*800;playEvent(bEvPing(AC,f),v,panVal);NEXT_T[k]=now+RATE.ping*(0.4+Math.random()*.8);}
   else if(m==='wood'){playEvent(bEvWood(AC),v*.9,panVal);NEXT_T[k]=now+RATE.wood*(0.5+Math.random()*.8);}
 }
-// Audio config: continuous matters only
 const MAC={
   sand: {bfn:()=>bGran(AC,5,.09,.42),ft:'bandpass',ff:3200,fq:.7,hf:1800},
   water:{bfn:()=>bBrn(AC,4),ft:'lowpass',ff:600,fq:1.2,hf:200},
@@ -1647,7 +1848,6 @@ const MAC={
   lava: {bfn:()=>bLav(AC,5),ft:'lowpass',ff:180,fq:.7,hf:20},
   cosmos:{bfn:()=>bCos(AC,5),ft:'highpass',ff:5100,fq:1,hf:1700},
   paper:{bfn:()=>bPap(AC,4),ft:'highpass',ff:4000,fq:1.5,hf:2500},
-  // Event matters get a base rumble/texture from brown noise
   thunder:{bfn:()=>bBrn(AC,3),ft:'lowpass',ff:200,fq:.6,hf:30},
   bubble: {bfn:()=>bBrn(AC,4),ft:'bandpass',ff:800,fq:2,hf:300},
   glass:  {bfn:()=>bGran(AC,4,.003,.85),ft:'highpass',ff:3500,fq:2,hf:2000},
@@ -1716,12 +1916,11 @@ function sound(prewarm=false){
  bus=AC.createGain();master=AC.createGain();master.gain.value=0;
  const limit=AC.createDynamicsCompressor(),cut=AC.createBiquadFilter(),hp=AC.createBiquadFilter();
  limit.threshold.value=-16;limit.knee.value=11;limit.ratio.value=10;limit.attack.value=.003;limit.release.value=.17;
- hp.type='highpass';hp.frequency.value=38;cut.frequency.value=10500;
+ hp.type='highpass';hp.frequency.value=36;cut.frequency.value=Math.min(16500,AC.sampleRate*.45);cut.Q.value=-3;
  bus.connect(hp).connect(cut).connect(limit).connect(master).connect(AC.destination);
  connectDetail();
  wet=AC.createGain();wet.gain.value=0;
  const context=AC;
- // Defer the impulse and convolution graph; dry contact stays immediately available.
  const space=()=>{
   if(context!==AC||AC.state==='closed')return;
   const con=AC.createConvolver();con.buffer=bImp(AC);
@@ -1734,7 +1933,6 @@ function sound(prewarm=false){
  loadTakes();if(prewarm)prime();else resumeSound();
  }catch{AC?.close();AC=null;if(!prewarm)notice('音频不可用，仍可操作舞台')}
 }
-// Only after the first image has painted. Audio stays suspended until a user action.
 function prepareTouch(){
  if(muted||trial||AC)return;
  requestAnimationFrame(()=>(window.requestIdleCallback||setTimeout)(()=>{
@@ -1748,7 +1946,6 @@ function syncAudio(){
  ramp(master.gain,muted?0:VOL.volume,.012);ramp(wet.gain,VOL.rv*.38);
 }
 function quiet(){if(layer)ramp(layer.g.gain,0,.042)}
-// Crossfade the head into the tail, then loop back to the end of the head.
 function smoothLoop(b){
  const n=Math.min(b.length>>2,Math.round(b.sampleRate*.08));
  for(let ch=0;ch<b.numberOfChannels;ch++){
@@ -1822,7 +2019,6 @@ function terrainAudio(t,hands){
  followTouch(t,clamp(left.power||.4),speed,pan,left.y/H,false,t-detail.t>195);
  if(['heartbeat','thunder','rain','metal'].includes(CM))maybeEvent(CM,speed*.6,pan,0);
 }
-// Short filtered grains and resonant transients follow compression speed, not frame rate.
 function rub(freq,amp,len,pan,delay=0){
  if(!AC)return;
  const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),p=AC.createStereoPanner(),t=AC.currentTime+delay;
@@ -1840,21 +2036,32 @@ function tactile(t,p,speed,x,start,end,breakNow){
  roleAudio(t,p,speed,x,start,end,breakNow);
 }
 
-// Times are in seconds within one compressed sheet, decoded once per page.
-const cues={"flake":[0,1.14],"split":[1.195,1.622],"crush":[2.872,0.355],"knock":[3.282,0.248],"glass":[3.585,0.503],"jelly":[4.143,2.04],"sponge":[6.238,1.57],"toy":[7.863,0.346],"tack":[8.264,1.7],"fizz":[10.019,2.48],"drip":[12.554,0.504],"rubber":[13.113,0.808],"lift":[13.976,0.8],"cloth":[14.831,1.8],"motor":[16.686,2.325],"ice":[19.066,1.125],"squeak":[20.246,0.95],"clink":[21.251,0.329],"pulp":[21.635,0.4],"pulp2":[22.09,0.51],"splat":[22.655,0.379],"splat2":[23.089,0.251],"splat3":[23.395,0.439],"pip":[23.889,0.285],"plip":[24.229,0.28],"tick":[24.564,0.19],"pop":[24.809,0.22],"chirp":[25.084,0.25],"flap":[25.389,0.65],"honk":[26.094,0.22],"brush":[26.369,1.43],"stretch":[27.854,1.08]},soundFile="media/touch.mp3?v=8239f12491e8";
+const cues={"flake":[0,1.14],"split":[1.175011,1.621995],"crush":[2.832018,0.355011],"knock":[3.222041,0.248005],"knock2":[3.505057,0.24],"knock3":[3.780068,0.255011],"knock4":[4.070091,0.25],"knock5":[4.355102,0.26],"glass":[4.650113,0.502993],"jelly":[5.188118,2.04],"sponge":[7.263129,1.57],"toy":[8.868141,0.346009],"tack":[9.249161,1.7],"fizz":[10.984172,2.48],"drip":[13.499184,0.503991],"rubber":[14.038186,0.808005],"lift":[14.881202,0.8],"cloth":[15.716213,1.8],"motor":[17.551224,2.325011],"rev":[19.911247,1.53],"ice":[21.476259,1.125011],"squeak":[22.636281,0.95],"clink":[23.621293,0.329002],"chink":[23.985306,0.288005],"tear":[24.308322,0.36],"ratchet":[24.703333,1.49],"hiccup":[26.228345,0.238005],"sob":[26.501361,0.386009],"wail":[26.922381,0.892993],"stall":[27.850385,0.36],"pulp":[28.245397,0.4],"pulp2":[28.680408,0.51],"splat":[29.22542,0.379002],"splat2":[29.639433,0.250998],"splat3":[29.925442,0.439002],"pip":[30.399456,0.285011],"plip":[30.719478,0.28],"tick":[31.03449,0.19],"pop":[31.259501,0.22],"chirp":[31.514512,0.25],"flap":[31.799524,0.65],"honk":[32.484535,0.22],"brush":[32.739546,1.43],"stretch":[34.204558,1.08]},soundFiles=["media/touch.mp3?v=2e7bf547caae","media/studio.mp3?v=0e89a6b60477"];
 const voices=new Set();
-let takes=null,loading=null,lastTry=-Infinity;
+let takes=null,loading=null,lastTry=-Infinity,studioLoading=null,studioTry=-Infinity;
+async function decodeSheet(file){
+ const r=await fetch(file);
+ if(!r.ok)throw Error('sound sheet');
+ const b=await AC.decodeAudioData(await r.arrayBuffer());
+ const final=cues.stretch;
+ if(b.duration<final[0]+final[1]-.02)throw Error('Incomplete sound sheet');
+ return b;
+}
+function upgradeSound(){
+ if(!soundFiles[1]||!takes||takes.numberOfChannels>1||studioLoading||muted||now()-studioTry<30000)return;
+ studioTry=now();
+ studioLoading=decodeSheet(soundFiles[1]).then(b=>{
+  takes=b;stems.clear();
+ }).catch(()=>{}).finally(()=>{studioLoading=null});
+}
 function loadTakes(){
- if(takes||loading||!AC||muted||now()-lastTry<3000)return;
+ if(takes){upgradeSound();return}
+ if(loading||!AC||muted||now()-lastTry<3000)return;
  lastTry=now();
- loading=fetch(soundFile).then(r=>{
-  if(!r.ok)throw Error('sound sheet');
-  return r.arrayBuffer();
- }).then(bytes=>AC.decodeAudioData(bytes)).then(b=>{
-  const final=cues.stretch;
-  if(b.duration<final[0]+final[1]-.02)throw Error('Incomplete sound sheet');
-  takes=b;
- }).catch(()=>{ /* Live textures remain playable offline. */ }).finally(()=>{loading=null});
+ loading=decodeSheet(soundFiles[0]).catch(err=>{
+  if(!soundFiles[1])throw err;
+  return decodeSheet(soundFiles[1]);
+ }).then(b=>{takes=b;upgradeSound()}).catch(()=>{}).finally(()=>{loading=null});
 }
 function stopFoley(){
  finishTouch();
@@ -1873,11 +2080,10 @@ const timbres=[
  ['wind','chirp'],['wood','claw'],['bubble','kiss'],['silk','brush']
 ];
 
-// Profiles weight the contact, surface and listener position independently.
 const profiles=[
- {pitch:.96,touch:.92,bed:1,width:1.16,cut:7900,detail:1,space:.085},
+ {pitch:.99,touch:1,bed:1,width:.98,cut:13300,detail:1,space:.046},
  {pitch:.82,touch:.72,bed:.82,width:.7,cut:3650,detail:1.17,space:.12},
- {pitch:1.07,touch:1,bed:.88,width:1,cut:10200,detail:.68,space:.045}
+ {pitch:1.05,touch:1,bed:.88,width:1,cut:15600,detail:.83,space:.027}
 ];
 let mixIndex=clamp(data.get('listening',0)|0,0,2);
 let detailBus,reflection;
@@ -1895,7 +2101,6 @@ function initMix(){
 function connectDetail(){
  detailBus=AC.createBiquadFilter();detailBus.type='lowpass';detailBus.Q.value=-3;
  detailBus.connect(bus);
- // A short unmodulated reflection crosses to the opposite ear, never fed back.
  const split=AC.createChannelSplitter(2),join=AC.createChannelMerger(2);
  detailBus.channelCount=2;detailBus.channelCountMode='explicit';
  detailBus.connect(split);
@@ -1917,13 +2122,11 @@ function fiberBuffer(name){
  if(stems.has(name))return stems.get(name);
  const [offset,len]=cues[name],rate=takes.sampleRate;
  const a=Math.floor((offset+len*.095)*rate),n=Math.floor(len*.78*rate);
- const b=AC.createBuffer(1,n,rate);
- b.copyToChannel(takes.getChannelData(0).subarray(a,a+n),0);
+ const b=AC.createBuffer(takes.numberOfChannels,n,rate);
+ for(let ch=0;ch<b.numberOfChannels;ch++)b.copyToChannel(takes.getChannelData(ch).subarray(a,a+n),ch);
  const clip={b,offset:smoothLoop(b)};stems.set(name,clip);return clip;
 }
-// Keep duet loop points within the active parts of the takes.
 const duetVoices=['sponge','tack','jelly','flake','cloth','rubber','fizz','motor'];
-// Per-pair spectral spacing: water / pop, stretch / feather, rain / fur, shell / wood.
 const duetMix=[
  [[.92,.26,1350],[1.1,.21,3190]],
  [[.72,.23,1240],[1.04,.34,2750]],
@@ -1952,7 +2155,6 @@ function playPaper(r,x,y,t,dist,down){
    return {src,g,pan,f};
   });
  }
- // Speed in sheet widths per second, independent of the pointer sampling rate.
  const elapsed=clamp(t-(r.audioTime||t),6,110);
  const velocity=clamp(dist*280/elapsed);
  r.speed=down?0:(r.speed||0)+(velocity-(r.speed||0))*(1-Math.exp(-elapsed/48));
@@ -1990,8 +2192,6 @@ function playPaper(r,x,y,t,dist,down){
  }
 }
 
-// Keys in each material name the initial impact, resistant body and escaping tail.
-// Slots 0..19 retain their old indices so saved recipes and links keep working.
 const realKeys=['flake','split','crush','knock','glassTap','jelly','sponge','toy','tack','fizz','drip','rubber','lift','cloth','motor'];
 realKeys.push('ice','squeak','clink','pulp','splat');
 const blendKeys=keys.concat(realKeys);
@@ -2014,7 +2214,6 @@ const gestures={
  juice:['toy','sponge'],glug:['jelly','fizz'],drop:['drip','plip'],peel:['flake','lift'],crackle:['flake','split','crush'],
  break:['split'],snap:['rubber','lift'],pat:['crush'],claw:['knock','tick'],click:['knock'],kiss:['lift','toy'],purr:['motor']
 };
-// Ordered as touch / load / yield / knead / recover. Soft materials yield without a hard snap.
 const characterFeel=[
  ['toy','jelly','toy','sponge','drip'],['lift','tack','stretch','tack','rubber'],
  ['flake','cloth','lift','jelly','drip'],['crush','flake','split','flake','crush'],
@@ -2031,11 +2230,10 @@ function varied(tag,options){
  if(old!==undefined&&i>=old)i++;
  recentCuts.set(tag,i);return options[i];
 }
-// Active, non-silent starting points, measured from the trimmed source, in seconds.
 const marks={
  ice:[.008,.191,.421,.59],squeak:[0,.12,.255],
  flake:[0,.071,.298,.466,.746],split:[.007,.19,.369,1.302],crush:[0,.07,.127],
- knock:[0,.006,.01],glass:[0,.274],jelly:[0,.69,.835,1.236,1.61],
+ glass:[0,.274],jelly:[0,.69,.835,1.236,1.61],
  sponge:[0,.185,.418,.69,1.02],toy:[0,.011,.018],tack:[0,.304,.559,.855,1.193],
  fizz:[0,.365,.645,1.02,1.38,1.87],drip:[0,.078,.132],rubber:[0,.076,.14],
  lift:[0,.101,.528],cloth:[0,.212,.624,.92,1.172],motor:[0,.44,.77,1.22,1.69]
@@ -2043,11 +2241,12 @@ const marks={
 const levels={flake:1.04,split:1.07,crush:.76,knock:.76,glass:.76,jelly:1.09,sponge:.7,toy:.78,tack:.88,fizz:1.04,drip:.92,rubber:.93,lift:1.06,cloth:.76,motor:.76,brush:.41,stretch:.56,honk:.45,chirp:.52,flap:.55,pop:.63,pip:.59,plip:.62,tick:.64};
 Object.assign(levels,{ice:.73,squeak:.42,clink:.56,pulp:1.1,pulp2:1.1,splat:.87,splat2:.87,splat3:.87});
 const hardShell=key=>['flake','split','crush','knock','glass','tick','ice','clink'].includes(key);
-// A dry transient isn't a usable sustain. Keep the strike, rub a related texture.
 const sustained={knock:'cloth',glass:'flake',tick:'cloth',toy:'jelly',lift:'tack',drip:'sponge',split:'flake',pip:'fizz',plip:'fizz',pop:'fizz',crush:'flake'};
 Object.assign(sustained,{clink:'flake',splat:'sponge',pulp:'jelly',squeak:'rubber',honk:'rubber',chirp:'cloth'});
-const takesByKey={splat:['splat','splat2','splat3'],pulp:['pulp','pulp2']};
-// Remember the previous onset for each action as well as for each source.
+Object.assign(sustained,{tear:'tack',ratchet:'ratchet',chink:'flake'});
+const takesByKey={splat:['splat','splat2','splat3'],pulp:['pulp','pulp2'],knock:['knock','knock2','knock3','knock4','knock5'],clink:['clink','chink']};
+Object.assign(levels,{chink:.56,rev:1.18,motor:1.22,tear:.75,ratchet:.66,knock:.87,knock2:.87,knock3:.87,knock4:.87,knock5:.87});
+Object.assign(levels,{wail:.52,sob:.64,hiccup:.69,stall:.89});
 function nextMark(key,stage,scope){
  const options=marks[key];if(!options)return 0;
  const tag=scope+':'+stage+':'+key;
@@ -2068,41 +2267,71 @@ function fadeVoice(v){
 }
 function playCut(key,x,vol,rate=1,delay=0,stage='hit',span=.47,scope='gesture'){
  if(!AC||muted||!takes||!soundUnlocked||!vol||localClips.has(slot())||document.hidden)return;
- if(takesByKey[key])key=varied('take:'+key+':'+stage,takesByKey[key]);
+ const audition=scope==='dub'?dub.play:null;
+ const pos=audition?(audition.indices[key]??0):0;
+ if(audition)audition.indices[key]=pos+1;
+ if(takesByKey[key])key=audition?takesByKey[key][pos%takesByKey[key].length]:varied('take:'+key,takesByKey[key]);
  const [base,len]=cues[key],mix=profiles[mixIndex];
  const smooth=stage==='rub'||stage==='load'||stage==='air';
- const point=nextMark(key,stage,scope);
- const ratio=clamp(rate*mix.pitch*(.953+Math.random()*.094),.63,1.48);
+ const points=marks[key];
+ const point=audition?(points?points[pos%points.length]:0):nextMark(key,stage,scope);
+ const ratio=clamp(rate*mix.pitch*(audition?1:.979+Math.random()*.042),.62,1.78);
  const duration=Math.min((len-point-.002)/ratio,span);
  if(duration<.03)return;
- if(voices.size>=12)fadeVoice(voices.values().next().value);
+ if(voices.size>=(scope==='dub'?20:12))fadeVoice(voices.values().next().value);
  const src=AC.createBufferSource(),pan=AC.createStereoPanner(),gain=AC.createGain();
- const t=AC.currentTime+delay,env=gain.gain;
- const attack=Math.min(duration*.24,smooth?.035:stage==='tail'?.014:.0035);
- const fade=Math.min(duration*.52,smooth?.16:stage==='tail'?.19:.064);
- const level=vol*(levels[key]??.76)/Math.sqrt(1+voices.size*.13);
+ const t=(audition?.clock??AC.currentTime)+delay,env=gain.gain;
+ const attack=Math.min(duration*.24,smooth?.024:stage==='tail'?.006:.002);
+ const fade=Math.min(duration*.42,smooth?.112:stage==='tail'?.13:.05);
+ let overlap=0;
+ for(const v of voices)if(v.at<=t&&v.until>t)overlap++;
+ const level=vol*(levels[key]??.76)/Math.sqrt(1+overlap*.21);
  env.value=0;env.setValueAtTime(0,t);env.linearRampToValueAtTime(level,t+attack);
  env.setValueAtTime(level,t+duration-fade);env.linearRampToValueAtTime(0,t+duration);
  src.buffer=takes;src.playbackRate.value=ratio;pan.pan.value=clamp(x*mix.width,-.86,.86);
  src.connect(gain).connect(pan).connect(detailBus);
- const v={src,g:gain,key,stage,point,scope};voices.add(v);
+ const v={src,g:gain,key,stage,point,scope,at:t,until:t+duration};voices.add(v);
  src.onended=()=>{voices.delete(v);src.disconnect();gain.disconnect();pan.disconnect()};
- src.start(t,base+point);src.stop(t+duration);
+ src.start(t,base+point,len-point-.001);src.stop(t+duration);
  return v;
 }
-// The long, low-level layer bridges individual grains, with a crossfaded loop.
-// A new gesture can overlap the fading tail of the previous one.
 let detail=null;
 function finishTouch(){
  if(!detail)return;
  const v=detail;detail=null;
  if(v.src){ramp(v.g.gain,0,.069);v.src.stop(AC.currentTime+.37)}
 }
+function motorVoice(at,scope,vol,x,speed,stall){
+ if(!takes||muted||!AC||!soundUnlocked||!vol||document.hidden||localClips.has(slot()))return;
+ const t=(scope==='dub'?dub.play.clock:AC.currentTime)+at;
+ let v=[...voices].find(s=>s.key==='engine'&&s.scope===scope&&s.until>t+.04);
+ if(!v){
+  const {b,offset}=fiberBuffer('motor');
+  const src=AC.createBufferSource(),g=AC.createGain(),pan=AC.createStereoPanner();
+  src.buffer=b;src.loop=true;src.loopStart=offset;src.loopEnd=b.duration;
+  src.playbackRate.value=.76;g.gain.value=0;
+  src.connect(g).connect(pan).connect(detailBus);src.start(t,offset);
+  v={src,g,pan,key:'engine',stage:'yield',scope,at:t};voices.add(v);
+  src.onended=()=>{voices.delete(v);src.disconnect();g.disconnect();pan.disconnect()};
+ }
+ const gain=v.g.gain,rate=v.src.playbackRate;
+ for(const p of [gain,rate]){
+  if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);
+  else{const level=p.value;p.cancelScheduledValues(t);p.setValueAtTime(level,t)}
+ }
+ v.pan.pan.setTargetAtTime(x*.71,t,.065);
+ rate.linearRampToValueAtTime(speed,t+.096);
+ rate.exponentialRampToValueAtTime(stall?.52:.79,t+(stall?.31:.89));
+ gain.linearRampToValueAtTime(vol,t+.045);gain.setValueAtTime(vol,t+(stall?.135:.38));
+ v.until=t+(stall?.33:1.03);
+ gain.linearRampToValueAtTime(0,v.until);v.src.stop(v.until+.02);
+}
 function startTouch(t,score,x,scope='gesture',preview=false){
  finishTouch();
- const v=detail={t,score,scope,preview,last:t,lastMotion:t,lastP:0,peak:0,travel:0,echo:t,loaded:false,yielded:false,stage:'touch'};
+ const settings=scope==='gesture'&&role()>=0?mixSettings(role()):null;
+ const v=detail={t,score,scope,preview,mix:settings,last:t,lastMotion:t,lastP:0,peak:0,travel:0,echo:t,loaded:false,yielded:false,stage:'touch'};
  if(!takes){loadTakes();rub(440,.34,.17,x);return}
- if(scope!=='case')playCut(score[0],x,.64*VOL.pr*profiles[mixIndex].touch,1,0,'touch',hardShell(score[0])?.23:.215,scope);
+ if(scope!=='case'&&scope!=='bit')playCut(score[0],x,.64*VOL.pr*profiles[mixIndex].touch*(settings?.gains[0]??1),1,0,'touch',hardShell(score[0])?.23:.215,scope);
  return v;
 }
 function addBody(v){
@@ -2123,35 +2352,35 @@ function followTouch(t,p,speed,x,y,rupture=false,inside=false){
  const [shell,load,split,core]=v.score,mix=profiles[mixIndex];
  v.peak=Math.max(v.peak,p);v.lastP=p;v.prev=t;
  if(speed>.038||Math.abs(dp)>.004)v.lastMotion=t;
- if(!v.loaded&&(age>(v.scope==='case'?131:56)||rupture)){
+ if(!v.loaded&&(age>(v.scope==='case'||v.scope==='bit'?131:56)||rupture)){
   v.loaded=true;v.stage='load';
-  playCut(load,x*.77,.42*VOL.tx*mix.bed,.8+.13*p,0,'load',.35,v.scope);
+  if(v.scope!=='bit')playCut(load,x*.77,.42*VOL.tx*mix.bed*(v.mix?.gains[0]??1),.8+.13*p,0,'load',.35,v.scope);
  }
  if(!v.yielded&&(rupture||inside||v.scope==='gesture'&&role()!==3&&p>.51&&age>120)){
   v.yielded=true;v.stage='yield';v.last=t;
   const hard=hardShell(shell);
-  playCut(split,x,(hard?.59:.43)*VOL.pr*mix.touch,.87+.22*speed,0,'yield',hard?.29:.45,v.scope);
-  if(hard&&split!=='glass'&&shell!=='knock'){
+  if(v.scope!=='bit')playCut(split,x,(hard?.59:.43)*VOL.pr*mix.touch*(v.mix?.gains[1]??1),.87+.22*speed,0,'yield',hard?.29:.45,v.scope);
+  if(!v.mix&&hard&&split!=='glass'&&shell!=='knock'){
    playCut(load,-x*.46,.23*VOL.detail,.94,.052,'rub',.17,v.scope);
   }
  }
- if(!v.loaded)return;
+ if(!v.loaded||v.scope==='bit'&&role()===7&&core==='motor')return;
  if(!v.src)addBody(v);
  const effort=clamp(.28*p+.67*speed+.27*clamp(Math.abs(dp)*14)),still=clamp((t-v.lastMotion-80)/480);
  const depth=v.yielded?1:.29;
  const motion=depth*(1-still*.94)*(.23+effort);
- const power=(levels[core]??.7)*VOL.tx*mix.bed;
+ const power=(levels[core]??.7)*VOL.tx*mix.bed*(v.mix?.gains[1]??1);
  ramp(v.g.gain,power*motion*.52,.066);
  ramp(v.pan.pan,clamp(x*.69*mix.width,-.8,.8),.056);
  ramp(v.f.frequency,980+(1-y)*1600+speed*3200+p*850,.066);
- ramp(v.src.playbackRate,(.72+.21*p+.32*speed)*mix.pitch,.089);
+ ramp(v.src.playbackRate,(v.scope==='bit'&&role()===7?.72+act.rpm*.97:.72+.21*p+.32*speed)*mix.pitch,.089);
  if(!v.yielded)return;
  if(t-v.last>75)v.stage='rub';
  v.travel+=Math.max(0,dp)+speed*elapsed*.0025;
- if(t-v.last>110&&(v.travel>.18||!v.rubbed&&t-v.last>115)){
+ if(t-v.last>158&&(v.travel>.22||!v.rubbed&&t-v.last>165)){
   v.last=t;v.rubbed=true;v.travel=0;
-  const key=core===load||v.scope==='blend'?core:varied('knead:'+core,[core,load]);
-  playCut(sustained[key]||key,x,.59*VOL.detail*mix.detail*(.58+.42*effort),.8+.3*speed,0,'rub',.23+.18*(1-speed),v.scope);
+  const key=core===load||v.scope==='blend'||v.mix?core:varied('knead:'+core,[core,load]);
+  if(v.scope!=='bit')playCut(sustained[key]||key,x,.47*VOL.detail*mix.detail*(.58+.42*effort)*(v.mix?.gains[1]??1),.8+.3*speed,0,'rub',.24+.17*(1-speed),v.scope);
  }
  if(round.carry>=0&&v.scope==='gesture'&&t-v.echo>640&&still<.4){
   v.echo=t;hitSound(stamps[round.carry].note,-x*.8,.39*VOL.detail,.74+.36*p,.064);
@@ -2163,26 +2392,31 @@ function releaseTouch(x,p){
  v.stage='tail';
  finishTouch();
  if(!takes){rub(320,.29,.28,x);return}
- playCut(v.score[4],x*.6,(deep?.65:.35)*VOL.detail*profiles[mixIndex].detail,.94-.13*p,.005,'tail',deep?.81:.32,v.scope);
+ playCut(v.score[4],x*.6,(deep?.65:.35)*VOL.detail*profiles[mixIndex].detail*(v.mix?.gains[2]??1),.94-.13*p,v.mix&&v.scope==='gesture'?v.mix.wait/1000:.005,'tail',deep?.81:.32,v.scope);
 }
 function roleAudio(t,p,speed,x,start,end,hit){
  const id=role(),softCore=toy===3&&id!==7&&squash.hits>=6;
- const score=softCore?pulp:id<0?classicFeel[toy]:dubScore(id);
- if(id===0&&takes){
+ if((id===0||bitsByRole[id])&&takes&&!softCore){
   quiet();
-  if(start||held&&!detail)startTouch(t,score,x,'case');
+  if(start||held&&!detail){
+   const v=startTouch(t,dubScore(id),x,id===0?'case':'bit');
+   v.mix=mixSettings(id);
+  }
   if(held)followTouch(t,p,speed,x,squash.v,false,t-detail.t>170);
   if(end){
-   if(detail?.yielded)releaseTouch(x,p);else finishTouch();
+   if(id===0&&detail?.yielded)releaseTouch(x,p);else finishTouch();
   }
   return;
  }
- if(start||held&&!detail)startTouch(t,hit&&softCore?characterFeel[3]:score,x);
- if(held||hit)followTouch(t,p,speed,x,squash.v,hit);
- if(hit&&softCore&&detail){
-  const v=detail;finishTouch();
-  detail={...v,src:null,score:pulp,yielded:true,loaded:true,stage:'yield'};
+ if(hit&&softCore&&id===3){
+  finishTouch();
+  if(held)detail={t,score:pulp,scope:'gesture',last:t,lastMotion:t,lastP:p,peak:p,travel:0,echo:t,loaded:true,yielded:true,stage:'yield'};
+  return;
  }
+ if(start||held&&!detail){
+  startTouch(t,softCore?pulp:id<0?classicFeel[toy]:dubScore(id),x);
+ }
+ if(held||hit)followTouch(t,p,speed,x,squash.v,hit);
  if(end)releaseTouch(x,p);
  if(held){
   const texture=softCore?'honey':currentTexture();
@@ -2191,7 +2425,6 @@ function roleAudio(t,p,speed,x,start,end,hit){
  }else quiet();
 }
 
-// Nothing about hands, identity or the resulting video belongs in the event stream.
 const connected=document.querySelector('meta[name="puff-server"]')!==null;
 const studyFlag=()=>connected&&data.get('consent',false)===true;
 let visit=null,pending=[],ordinal=0,visibleMs=0,elapsedFrom=null,sending=false;
@@ -2283,7 +2516,6 @@ world.onlostpointercapture=world.onpointercancel=e=>{
  round.fingers.delete(e.pointerId);
  if(pointers.delete(e.pointerId)){tap=null;squash.waiting=false;cancelAction()}
 };
-// Keep native double-tap gestures off the stage, without disabling page zoom globally.
 for(const type of ['gesturestart','gesturechange','dblclick','contextmenu']){
  world.addEventListener(type,e=>{if(!zoomed())e.preventDefault()},{passive:false});
 }
@@ -2309,7 +2541,6 @@ async function createDetector(root){
  const vision=await FilesetResolver.forVisionTasks(root+'/wasm');
  return HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:2});
 }
-// One bitmap at a time: slow inference must not accumulate a queue of old poses.
 function workerMain(root){
  let model;
  self.onmessage=async e=>{
@@ -2418,7 +2649,6 @@ let pattern,stageImage=-1;
 function scenery(){
  const tex=images[theme===0?12:13];
  if(theme!==1&&tex.naturalWidth){
-  // Preserve both edges in portrait, with extra crop at the outer margins.
   const w=Math.max(W,Math.min(W*1.28,H*1.04));
   ctx.drawImage(tex,(W-w)/2,0,w,H);
  }else{
@@ -2496,7 +2726,6 @@ function ornaments(t,dt){
  }
  particles.length=n;
 }
-// Face landmarks live in texture coordinates so the expression survives a drag.
 function expression(q,t,p){
  if(theme===1&&p&&!reduced){
   const motion=[.033,-.024,.022,.003,.046,-.028,.029,.008][issue*4+toy]||.016;
@@ -2544,7 +2773,6 @@ function reaction(t,m,width,height){
  }
  ctx.restore();
 }
-// Clip a shell tile by the perpendicular bisectors between impact seeds.
 function cell(seed,seeds){
  let poly=[[0,0],[576,0],[576,576],[0,576]];
  for(const other of seeds){
@@ -2564,7 +2792,6 @@ function cell(seed,seeds){
  }
  return poly;
 }
-// Rasterize only at fracture boundaries; all intervening frames share this cache.
 function fracture(img,hits){
  const key=variant()*10+hits;
  if(stageImage===key)return surface;
@@ -2639,7 +2866,6 @@ function toyFrame(t,dt,input){
  let hit=false;
  const crack=updateRole(id,t,dt,input,start,end);
  if(id===3&&crack)m.waiting=m.hits<6;
- // A short tap fractures on lift. A sustained press buckles at the load threshold.
  const rupture=id===3&&m.hits<6&&m.waiting&&(!pointers.size&&input?.type!=='hand'||p>.68||end);
  if(toy===3&&!m.broken&&id!==7&&(id===3?rupture:active&&pressure>.59)){
   m.broken=hit=true;m.impact=0;
@@ -2647,6 +2873,7 @@ function toyFrame(t,dt,input){
    m.waiting=false;
    m.core=Math.min(1,m.core+.34);pressure=Math.min(1,pressure+.22);
    markAt(m.u-.5,m.v-.5,'crack',t,460);act.pulse=t;
+   if(m.hits<6)bitHit(3,m.hits+1,m.u-.5,m.v-.5,t);
   }
   if(m.hits<6){
    impacts[variant()][m.hits]=[clamp(m.u,.22,.78)*576,clamp(m.v,.3,.76)*576];
@@ -2661,7 +2888,6 @@ function toyFrame(t,dt,input){
  meter(pressure);
  if(theme===1)capturePress(start,active,m);
  const full=sprite(toy);
- // A streaming WebP can report dimensions before drawImage has any pixels.
  const img=full.complete&&full.naturalWidth?full:$('deck').children[toy].firstChild;
  if(!img?.complete||!img.naturalWidth)return;
  const texture=m.hits?fracture(img,m.hits):img;
@@ -2692,7 +2918,6 @@ function toyFrame(t,dt,input){
  if(theme===1)offsetInk(ctx,img,width,height,id===7?pressure*.2:pressure,m.u,m.v,t);
  const rows=pressure>.002||Math.abs(wob)>.002||m.hits||id>=0&&t-act.pulse<520?(lowPower?26:48):1;
  const sh=texture.naturalHeight||texture.height,sw=texture.naturalWidth||texture.width;
- // Material follows the contact point. Adjacent bands share exact Y boundaries.
  let y=-height+m.dy*S;
  for(let i=0;i<rows;i++){
   const q=(i+.5)/rows,z=(i+1)/rows;
@@ -2714,6 +2939,7 @@ function toyFrame(t,dt,input){
  ctx.restore();
  ornaments(t,dt);
  if(id>=0)roleOverlay(id,t);
+ if(id>=0)drawBit(id,t);
  if(id>=0)paintRound(t);
 }
 
@@ -2890,7 +3116,6 @@ recBtn.onclick=()=>{
  const fps=light?24:30,cap=light?960:1280;
  const c={surface:layerCanvas(),chunks:[],frames:0,stalls:0,next:now(),interval:1000/fps};
  try{
-  // Canvas dimensions stay constant across viewport, scene and orientation changes.
   const ratio=Math.min(cap/Math.max(W,H),Math.sqrt((light?518400:921600)/(W*H)),Math.max(1,pixel));
   const size=n=>Math.max(2,2*Math.round(n*ratio/2));
   c.surface.width=size(W);c.surface.height=size(H);
@@ -2903,7 +3128,7 @@ recBtn.onclick=()=>{
   c.dest=AC.createMediaStreamDestination();master.connect(c.dest);
   c.stream.addTrack(c.dest.stream.getAudioTracks()[0]);
   const mimeType=['video/webm;codecs=vp8,opus','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm','video/mp4'].find(s=>MediaRecorder.isTypeSupported(s));
-  const r=c.encoder=new MediaRecorder(c.stream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:light?1700000:3600000,audioBitsPerSecond:128000});
+  const r=c.encoder=new MediaRecorder(c.stream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:light?1700000:3600000,audioBitsPerSecond:192000});
   r.ondataavailable=e=>{if(!c.done&&e.data.size)c.chunks.push(e.data)};
   r.onerror=()=>finishCapture(c,true);r.onstop=()=>finishCapture(c);
   r.start(1500);rec=c;c.start=now();c.next=c.start;copyFrame(c.start);
@@ -2922,7 +3147,6 @@ document.addEventListener('visibilitychange',()=>{
  else resumeSound();
 });
 
-// A proof stores only the motion parameters of the last four impressions, never image or camera data.
 const impressions=new Map(),masks=new Map();
 let favorite=data.get('favorite',''),format=0,fieldStamp=0,firstInk=false;
 const decimal=n=>String(n).padStart(2,'0');
@@ -3044,7 +3268,6 @@ function printAct(t,m,w,h){
  if(theme!==1||reduced||pressure<.08)return;
  const id=issue*4+toy,amt=clamp((pressure-.08)*2.6);
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=amt;
- // Constrain marks in page coordinates even when the impression leans sideways.
  const {a,b,c,d,e}=ctx.getTransform();
  function mark(x,y){
   const edge=32*pixel,px=x*a+y*c+e;
@@ -3174,10 +3397,9 @@ function exportProof(){
  });
 }
 
-// Each gesture owns its state until release; only brittle shell damage survives a change of toy.
 const role=()=>theme===1&&issue<2&&!field&&!bobo?issue*4+toy:-1;
-const roleNames=['连击爆汁','拉力弹弓','横剥洋葱','脆壳敲击','上抛起飞','左右夹击','吹泡泡','顺毛呼噜'];
-const goals=[4,0,3,6,4,4,0,3];
+const roleNames=['连击爆汁','积攒功德','审讯进度','开瓜倒计时','上抛起飞','左右夹击','吹泡泡','发动机升挡'];
+const goals=[4,5,3,6,4,4,0,3];
 const act={},contacts=[];
 function roleLabel(){
  const id=role();
@@ -3189,6 +3411,8 @@ function roleLabel(){
  if(id===6&&act.bubbles.length)return '轻点漂起的泡泡';
  if(id===1&&act.pull>.6)return '松手弹出去！';
  if(id===1&&act.pull>0)return '再拉远一点';
+ if(id===1&&act.strikes)return '积攒功德 · '+act.strikes+' / 5';
+ if(id===7&&act.rpm>.1)return '转速 '+Math.round(act.rpm*7200/50)*50+' RPM';
  if(round.hint)return steps[id];
  const count=id===3?scars[variant()]:act.count||0;
  if($('hints').checked&&!count&&!earned.has(id))return steps[id];
@@ -3200,6 +3424,7 @@ function refreshLabel(){
 }
 function resetRole(){
  contacts.length=0;
+ resetBit();
  Object.assign(act,{count:0,popped:0,pull:0,travel:0,side:0,x:0,y:0,homeX:0,homeY:0,
   tx:0,ty:0,scale:1,angle:0,wide:1,tall:1,done:false,enabled:false,
   last:-1e5,pulse:-1e5,win:-1e5,lastPurr:-1e5,reply:'',until:0,bubbles:[],marks:[],breath:0,burst:0});
@@ -3209,7 +3434,7 @@ function cancelAction(){
  contacts.length=0;act.enabled=false;act.pull=0;act.breath=0;act.done=false;
 }
 function roleMoving(t){
- return role()>=0&&(t-act.last<900||t-act.win<1450||t-act.pulse<850||act.bubbles.length||act.marks.length);
+ return role()>=0&&(t-act.last<900||t-act.win<1450||t-act.pulse<850||act.rpm>.03||t-act.tagTime<1300||act.bubbles.length||act.marks.length);
 }
 function queueContact(p){
  if(role()<0)return;
@@ -3252,9 +3477,11 @@ function touchRole(id,x,y,t){
     hitSound('chirp',.4,.42,1.28,.29);
    }
   }
+ }else if(id===1){
+  meritHit(x,y,t,elapsed);
  }else if(id===3){
   a.pulse=t;
-  if(scars[variant()]===5)say('碎了也不回。',t);
+  if(scars[variant()]===5)say('最后一层！',t);
  }else if(id===5){
   if(elapsed>1400||a.count===4||a.side===side)a.count=0;
   a.count++;a.side=side;a.pulse=t;
@@ -3274,7 +3501,7 @@ function releaseRole(id,t){
  const a=act;
  if(id===1){
   a.burst=a.pull;a.pull=0;a.win=t;
-  hitSound(a.burst>.18?'snap':'pop',-a.x,.66,1.25-.48*a.burst);
+  if(a.burst>.18)hitSound('snap',-a.x,.66,1.25-.48*a.burst);
   if(a.burst>.6){say('抓不住我吧！',t);markAt(0,0,'spring',t)}
  }
  if(id===6&&!a.done&&a.breath>0){
@@ -3303,16 +3530,16 @@ function updateRole(id,t,dt,input,start,end){
   a.x=x;a.y=y;
   if(id===1){
    a.pull=clamp(Math.max(Math.hypot(x-a.homeX,y-a.homeY)*2.35,input.pair?input.power:0));
-   if(a.pull>.18&&!a.done){a.done=true;hitSound('stretch',x,.42,1.14)}
+  if(a.pull>.18&&!a.done){a.done=true;hitSound('stretch',x,.42*mixSettings(id).gains[1],1.14)}
   }else if(id===2){
    if(a.done&&Math.sign(dx)===-a.side&&Math.abs(dx)>.002){a.done=false;a.homeX=x-dx}
    const dragNow=x-a.homeX;
    if(!a.done&&Math.abs(dragNow)>.245){
     a.done=true;a.side=Math.sign(dragNow);a.homeX=x;a.pulse=t;
     if(a.count===3)a.count=0;
-    a.count++;hitSound('peel',x,.8,1.16-.09*a.count);
+    a.count++;bitHit(2,a.count,x,y,t);
     markAt(0,0,'skin',t,740,a.side);
-    if(a.count===3){a.win=t;say('只剩一颗心了。',t);hitSound('drop',-x,.7,.8,.29)}
+    if(a.count===3)a.win=t;
    }
   }else if(id===4&&!a.done&&a.homeY-y>.24){
    a.done=true;a.win=a.pulse=t;a.count=4;
@@ -3332,16 +3559,16 @@ function updateRole(id,t,dt,input,start,end){
    else a.travel+=Math.max(0,dy);
    if(dy>.025)markAt(x,y,'fur',t,290,Math.sign(x));
    if(a.travel>.245&&!a.done){
-    a.done=true;a.travel=0;a.pulse=t;a.count=Math.min(3,a.count+1);
-    if(a.count===3){a.win=t;say('别停。',t,1900)}
-    if(t-a.lastPurr>2600){a.lastPurr=t;hitSound('purr',x,1.24,1.09)}
-    else hitSound('brush',x,.085,1.19);
+    a.done=true;a.travel=0;a.pulse=t;
+    revCat(x,y,t);
    }
    if(dy<-.01&&y<.02)a.done=false;
   }
  }
  if(end&&a.enabled)releaseRole(id,t);
  else if(!held&&!input&&a.enabled)releaseRole(id,t);
+ if(id===1&&t-a.last>1120)a.strikes=0;
+ if(id===7)idleCat(t,dt);
  if((id===0||id===4||id===5||id===7)&&!held&&t-a.last>(id===7?3000:id===5?1400:id===0?850:730)&&t-a.win>1100)a.count=0;
  for(let i=a.bubbles.length-1;i>=0;i--){
   const b=a.bubbles[i];
@@ -3383,6 +3610,7 @@ function poseRole(id,t){
   case 7:
    a.tall=1-.055*a.count-.04*Math.sin(t*.018)*kick;
    a.angle=.085*Math.sin(won*7)*jump;a.wide=1+.034*a.count;
+   a.tx=.014*a.rpm*Math.sin(t*.075);a.ty=.009*a.rpm*Math.cos(t*.097);
  }
 }
 function roleBand(id,q,t){
@@ -3437,7 +3665,7 @@ function roleOverlay(id,t){
   for(const b of a.bubbles)bubble(b.x,b.y,b.r,false);
   if(a.breath)bubble(a.x,a.y,.07+a.breath*.12,true);
  }
- if(id===7&&a.count>=3&&t-a.win<2300){
+ if(id===7&&a.count>=3&&a.rpm<.06&&t-a.win<2300){
   ctx.save();ctx.fillStyle='#182e91';ctx.font='bold italic 21px Georgia';
   ctx.translate(.21,-.22);ctx.scale(1/S,1/S);
   for(let i=0;i<3;i++)ctx.fillText('Z',14*i,-17*i+(reduced?0:4*Math.sin(t*.005+i)));
@@ -3492,7 +3720,6 @@ function roleOverlay(id,t){
  ctx.restore();
 }
 
-// The only saved progress is the set of earned print IDs. No paths or sound recordings.
 const stamps=[
  {name:'爆浆',object:'汁滴',color:'#ee3b26',note:'juice',target:6},
  {name:'弹簧',object:'弹簧',color:'#7d368a',note:'snap',target:4},
@@ -3504,7 +3731,7 @@ const stamps=[
  {name:'绒毛',object:'爪印',color:'#bb5416',note:'purr',target:2}
 ];
 const namesShort=['番茄','茄子','洋葱','西瓜','鹅','螃蟹','小猪','橘猫'];
-const steps=['连点 4 下，听最后一句','拉远，松手弹出去','左右来回划 3 次','换个位置敲满 6 下','从下往上抛','左右交替点 4 下','长按吹泡，松开再戳破','从头往下摸 3 次'];
+const steps=['连点 4 下，听最后一句','连敲 5 下，越快越危险','左右剥 3 层，听口供','敲 6 下，猜里面装了啥','从下往上抛','左右交替点 4 下','长按吹泡，松开再戳破','向下撸 3 次，别超转'];
 const pairNames=new Map([['0:6','番茄汽水'],['1:4','弹力飞行'],['2:7','雨天午睡'],['3:5','咔嚓双响']]);
 const duoKey=(x,y)=>[x,y].sort((a,b)=>a-b).join(':');
 const saved=data.get('soundBook',[]);
@@ -3583,7 +3810,6 @@ function takeDrop(i,t){
 }
 function sweep(x,y,prev,t){
  const vx=x-prev.x,vy=y-prev.y;
- // Use the swept segment so a fast swipe cannot skip a small print on a slow screen.
  const hits=[];
  for(const drop of round.drops){
   const f=clamp(((drop.x-prev.x)*vx+(drop.y-prev.y)*vy)/(vx*vx+vy*vy||1));
@@ -3773,7 +3999,6 @@ function rubPage(x,y,prev,t,down){
    const a=j*2.4+t*.015,d=76+10*Math.sin(t*.028+j);
    c.beginPath();c.arc((x+.5)*768+Math.cos(a)*d,(y+.5)*768+Math.sin(a)*d,3+j,0,tau);c.fill();
   }
-  // Estimate coverage with a 16 x 16 lattice. No GPU readback on pointermove.
   for(let i=0;i<=n;i++){
    const u=(mix(prev.x,x,i/n)+.5)*16,v=(mix(prev.y,y,i/n)+.5)*16;
    for(let a=Math.max(0,Math.floor(u-2));a<Math.min(16,u+2);a++){
@@ -3803,7 +4028,6 @@ function drawRubbing(t,input){
  ctx.drawImage(rubbing.live,X-S*.5,Y-S*.5,S,S);
 }
 
-// Tutorial lives outside the captured canvas and shares the stage's coordinate system.
 const guide=$('demo'),pen=guide.getContext('2d');
 function sizeGuide(){
  const width=Math.ceil(S+96),dpr=Math.min(pixel*1.25,2);
@@ -3820,12 +4044,10 @@ function traceGuide(id,k){
   x=mix(-.38,.38,f);y=.235+.08*Math.min(1,Math.abs(x)*3);down=Math.sin(k*Math.PI)**.25;
  }else if(rubbing){
   x=-.35*Math.cos(k*3*Math.PI);y=-.24+k*.5;down=Math.sin(k*Math.PI)**.25;
- }else if(id===0||id===3||id===5||bobo&&mixRecipe[3]){
-  const n=bobo?1:id===3?6:4,f=k*n,i=Math.min(n-1,Math.floor(f)),u=clamp(f-i);
+ }else if(id===0||id===1||id===3||id===5||bobo&&mixRecipe[3]){
+  const n=bobo?1:id===3?6:id===1?5:4,f=k*n,i=Math.min(n-1,Math.floor(f)),u=clamp(f-i);
   down=Math.sin(u*Math.PI)**2;ring=clamp((u-.28)*1.45);
   if(id===3||id===5){x=-.242*Math.cos(Math.PI*(i+easeInk((u-.62)/.38)));y=id===3?.15*Math.sin(f*2):.045}
- }else if(id===1){
-  const q=easeInk((k-.1)/.68);x=.32*q;y=.28*q;down=easeInk(k*8)*(1-easeInk((k-.78)*8));
  }else if(id===2){
   x=-.3*Math.cos(k*3*Math.PI);down=Math.sin(k*Math.PI)**.24;
  }else if(id===7){
@@ -3873,7 +4095,6 @@ function guideFrame(t){
  pen.strokeStyle=light;pen.lineWidth=5;pen.stroke();pen.strokeStyle=dark;pen.lineWidth=1.6;pen.stroke();
  pen.beginPath();pen.arc(0,0,outer*(.37+.32*h.down),0,7);
  pen.fillStyle=issues[issue].extra;pen.fill();pen.stroke();
- // Small screen-printed fingertip, with lift, compression and a contact shadow.
  pen.rotate(-.53+h.x*.48);pen.translate(0,(1-h.down)*11);
  const s=outer/17;pen.scale(s*(1+.11*h.down),s*(1-.12*h.down));
  pen.beginPath();pen.moveTo(-8,37);pen.lineTo(-8,6);pen.bezierCurveTo(-8,-6,8,-6,8,6);pen.lineTo(8,37);
@@ -3881,7 +4102,6 @@ function guideFrame(t){
  pen.fillStyle=g;pen.fill();pen.lineWidth=2.25;pen.strokeStyle=dark;pen.stroke();
  pen.beginPath();pen.ellipse(0,8,4,6,0,0,tau);pen.fillStyle='#ffa889';pen.fill();
 }
-// Two recovery times: the dent settles fast, displaced volume seeps back slowly.
 const feel=[
  [.73,.21,.6], [.22,.48,.22], [.52,.24,.48], [.67,.1,.3],
  [.29,.31,.28], [.22,.14,.21], [.61,.26,.55], [.9,.12,.7]
@@ -3918,7 +4138,6 @@ function thumbDent(m,width,height){
  ctx.restore();
 }
 
-// The recipe is three material indices followed by playback mode, never a recording.
 const phases=['前调 · 外壳','中调 · 内馅','后调 · 回弹'];
 const validMix=a=>Array.isArray(a)&&a.length===4&&a.every((v,i)=>Number.isInteger(v)&&v>=0&&v<(i===3?2:blendKeys.length));
 const storedMix=data.get('boboRecipe',null),linkedMix=query.get('blend')?.split('.').map(Number);
@@ -4022,8 +4241,6 @@ function hearMix(single){
  brew.preview=single?[activeNote]:[0,1,2];brew.started=now();
  enterLayer(brew.preview[0],draft,brew.started);
 }
-// Touch and compression use the shell, breakthrough reveals the filling.
-// Body and release overlap briefly, without retriggering the shell on each drag.
 function scoreFor(list){
  const [front,inside,after]=list.map(i=>materialMap[blendKeys[i]]);
  return [front[0],front[1],hardShell(front[0])?front[0]:inside[0],inside[1],after[2]];
@@ -4120,7 +4337,6 @@ function boboFrame(t,dt,input){
  drawBobo(ctx,t,pressure,a.x,a.preview?-1:a.stage);ctx.restore();
 }
 
-// All shapes use the same 600-unit print frame, including the exported label.
 function drawBobo(c,t,p,x,lit){
  const T=reduced?0:t*.001,ink='#241c2b',cream='#fff6d7',paint=mixRecipe.slice(0,3).map(i=>blendColors[i]);
  const oval=(x,y,w,h,color,stroke,rot=0)=>{
@@ -4243,7 +4459,6 @@ function printBobo(sheet,c){
  $('printInfo').textContent='768 × 900 · 三调配方';
 }
 
-// The print keeps a static paper plate, a living picture and a removable top coat.
 function animatePrint(r,t){
  const c=r.live.getContext('2d'),a=reduced?0:clamp(1-(t-r.touch)/1100);
  const time=reduced?0:t*.001,blend=clamp(.5+r.u*1.5),chord=1-Math.abs(blend*2-1);
@@ -4278,7 +4493,6 @@ function animatePrint(r,t){
   }
   c.globalAlpha=1;
  }
- // Each pair imprints its own motif around the moving point of contact.
  const cx=384+r.u*650,cy=384+r.v*480;
  if(a>.01){
   c.save();c.translate(cx,cy);c.globalAlpha=.9*a;
@@ -4315,7 +4529,6 @@ function animatePrint(r,t){
  }
 }
 
-// Per-character sound edits are separate from the collection and from Bobo recipes.
 const cutNames=['敲开','捏烂','收尾'];
 const cutChoices=[
  [['ice','冰裂'],['knock','木鱼'],['flake','糖壳'],['clink','碰杯'],['toy','软胶']],
@@ -4323,13 +4536,20 @@ const cutChoices=[
  [['honk','鸭叫'],['squeak','漏气'],['drip','水滴'],['motor','呼噜'],['clink','碰杯'],['splat','爆浆']]
 ];
 const stockNames={lift:'脱手',tack:'拉丝',rubber:'回弹',flake:'糖壳',jelly:'果冻',drip:'水滴',crush:'脆皮',cloth:'绒布',brush:'轻刷',knock:'木敲',tick:'咔哒',pip:'气泡',fizz:'汽水',plip:'啵啵',motor:'呼噜'};
-const dub={edits:new Map(),hits:[],take:null,flash:[],splitAt:-1e5,play:null,id:0};
+const dub={edits:new Map(),kits:new Map(),patterns:new Map(),hits:[],take:null,flash:[],splitAt:-1e5,tailTime:-1e5,play:null,id:0};
+const extensions={mystery:'盲盒',tear:'撕开',ratchet:'发条',rev:'轰鸣',squeak:'漏气',motor:'呼噜',glass:'玻璃',knock:'木鱼',drip:'水滴',clink:'碰杯',crush:'薯片',pop:'气泡'};
 const choiceList=(id,i)=>{
  const pool=cutChoices[i],key=characterFeel[id][[0,3,4][i]];
- return !id||pool.some(pair=>pair[0]===key)?pool:[...pool,[key,stockNames[key]]];
+ const list=!id||pool.some(pair=>pair[0]===key)?pool.slice():[...pool,[key,stockNames[key]]];
+ const extra=[['glass','crush','pop'],['tear','ratchet','rev','clink','knock','motor','crush','drip'],['ratchet','rev','tear','pop']][i];
+ for(const k of extra)if(!list.some(p=>p[0]===k))list.push([k,extensions[k]]);
+ if(id===7&&i===0)list.push(['cloth','绒布']);
+ if(id===3&&i===1)list.push(['mystery','盲盒']);
+ if(i===2)list.push(['wail','嚎哭'],['stall','熄火'],['hiccup','打嗝']);
+ return list;
 };
 function dubDefault(id){
- return [0,1,2].map(i=>id?choiceList(id,i).findIndex(a=>a[0]===characterFeel[id][[0,3,4][i]]):0);
+ return [0,1,2].map(i=>id?choiceList(id,i).findIndex(a=>a[0]===(bitsByRole[id]?.base[i]||characterFeel[id][[0,3,4][i]])):0);
 }
 function dubValues(id){
  if(dub.edits.has(id))return dub.edits.get(id);
@@ -4343,7 +4563,7 @@ function dubValues(id){
 function dubParts(id){return dubValues(id).map((v,i)=>choiceList(id,i)[v])}
 function dubTitle(){return dubParts(role()).map(p=>p[1]).join(' / ')}
 function dubScore(id){
- const [a,b,c]=dubParts(id).map(p=>p[0]),base=characterFeel[id];
+ const [a,b,c]=[0,1,2].map(i=>materialAt(id,i)),base=characterFeel[id];
  return [a,id&&a===base[0]?base[1]:sustained[a]||a,id&&b===base[3]?base[2]:b,b,c];
 }
 function verdict(){
@@ -4353,11 +4573,18 @@ function verdict(){
  if(c===2)return b===3?'气泡水，没气了。':'现场只剩一滴。';
  if(c===3)return '别验了，睡着了。';
  if(c===4)return a===3?'碰杯两次，作案一人。':'凶器：高脚杯。';
+ if(c>9)return ['隔壁洋葱哭了。','引擎盖里全是酱。','案发前吃太饱。'][c-10];
+ if(c>5)return ['卡在齿轮里了。','肇事猫逃逸。','口供撕了。','破案，只是个泡。'][c-6];
  return b===4?'已申请二次爆浆。':'结案：薯条干的。';
 }
 function shareDub(url){
  const id=role();
  url.searchParams.set('dub',[id,...dubValues(id)].join('.'));
+ const kit=mixSettings(id);
+ url.searchParams.set('mix',[id,...kit.gains.map(v=>Math.round(v*100)),kit.wait].join('.'));
+ if(id===3&&dubParts(3)[1][0]==='mystery')url.searchParams.set('box',act.box[0]);
+ const riff=dub.patterns.get(id);
+ if(riff)url.searchParams.set('riff',riff.map(h=>[Math.round(h.ms),Math.round(h.x*100),Math.round(h.y*100),+h.fast].join('_')).join('.'));
  if(!id&&dub.take)url.searchParams.set('beat',dub.take.map(h=>[Math.round(h.ms),Math.round(h.x*100),Math.round(h.y*100)].join('_')).join('.'));
 }
 function linkedBeat(){
@@ -4371,13 +4598,26 @@ function syncDub(){
  if(id<0||rubbing)return;
  const kit=dubParts(id);
  for(const [i,b] of [...$('cuts').children].entries()){
+  const name=partLabel(id,i);
+  b.querySelector('small').textContent=name;
+  b.toggleAttribute('data-lock',mixSettings(id).locks[i]);
   b.querySelector('strong').textContent=kit[i][1];
-  title(b,'换'+cutNames[i]+'声：'+kit[i][1]);b.removeAttribute('data-on');
+  title(b,'换'+name+'声：'+kit[i][1]);b.removeAttribute('data-on');
  }
  title($('dubPlay'),id===0&&dub.take?'重放刚才的四下':'试听组合');
 }
 function initDub(){
+ initMixer();
  dub.take=linkedBeat();
+ const id=role(),raw=query.get('riff');
+ if(bitsByRole[id]&&raw&&raw.length<=120){
+  const rows=raw.split('.').map(s=>s.split('_').map(Number));
+  if(rows.length===goals[id]&&rows.every(([ms,x,y,fast,...rest],i)=>
+   !rest.length&&[ms,x,y].every(Number.isInteger)&&Math.abs(x)<=51&&Math.abs(y)<=51&&
+   (fast===0||fast===1)&&(i?ms>=rows[i-1][0]&&ms-rows[i-1][0]<=1150:ms===0))){
+   dub.patterns.set(id,rows.map(([ms,x,y,fast],i)=>({ms,x:x/100,y:y/100,n:i+1,fast:!!fast})));
+  }
+ }
  for(let i=0;i<3;i++){
   const b=el('button');
   b.append(el('small',cutNames[i]),el('strong'),$('materials').lastElementChild.cloneNode(true));
@@ -4389,16 +4629,15 @@ function initDub(){
 function editDub(i){
  const id=role(),values=dubValues(id);
  if(localClips.has(slot())){notice('正在使用本地录音，请先移除录音');return}
+ const kit=mixSettings(id);
+ if(i>=0&&kit.locks[i]||i<0&&kit.locks.every(Boolean)){openMixer();return}
+ rememberMix(id);
  for(let j=0;j<3;j++)if(i<0||i===j){
+  if(kit.locks[j])continue;
   const n=choiceList(id,j).length;
   values[j]=(values[j]+1+(i<0?Math.floor(Math.random()*(n-1)):0))%n;
  }
- data.set('dub:'+id,values);
- if(query.has('dub')){
-  query.delete('dub');query.delete('beat');
-  try{history.replaceState(null,'',location.pathname+'?'+query)}catch{}
- }
- syncDub();
+ commitMix(id);
  if(i===-1)playDub();else playDub(i);
 }
 function stopDub(){
@@ -4417,19 +4656,21 @@ function playDub(solo=-1){
  if(muted){notice('当前已静音');return}
  const token=dub.id;
  const run=()=>{
-  if(token!==dub.id||modal||role()<0)return;
+  if(token!==dub.id||modal&&!$('mixer').open||role()<0)return;
   $('dubPlay').removeAttribute('aria-busy');
   if(!takes){notice('声音还没准备好，请再点一次');return}
   const t=now(),id=role();
-  const steps=solo>=0?[{ms:0,x:0,y:0}]:!id&&dub.take?dub.take:
+  const special=bitsByRole[id];
+  const steps=solo>=0?[{ms:0,x:0,y:0}]:!id&&dub.take?dub.take:special?
+   dub.patterns.get(id)||special.times.map((ms,i)=>({ms,n:i+1,x:i%2?.22:-.22,y:0,fast:true})):
    [0,202,390,678].map((ms,i)=>({ms,x:[-.34,.25,-.13,.1][i],y:0}));
-  dub.play={t,steps,i:0,solo,end:t+steps.at(-1).ms+(solo>=0?800:1570)};
+  dub.play={t,steps,i:0,solo,clock:AC.currentTime+.012,indices:{},end:t+steps.at(-1).ms+(solo>=0?800:Math.max(1570,mixSettings(id).wait+880))};
   if(solo>=0){
-   const key=dubParts(id)[solo][0];
-   playCut(key,0,.87*VOL.pr,1,0,'solo',.73,'dub');
+   const key=materialAt(id,solo);
+   playCut(key,0,.87*[VOL.pr,VOL.tx,VOL.detail][solo]*mixSettings(id).gains[solo],1,0,'solo',.73,'dub');
   }else{
    $('dubPlay').setAttribute('data-live','');title($('dubPlay'),'停止试听');
-   steps.forEach(({ms,x,y},i)=>cueDub(i,x,y,ms*.001,'dub'));
+   steps.forEach((e,i)=>special?bitScore(id,e,e.ms*.001,'dub'):cueDub(i,e.x,e.y,e.ms*.001,'dub'));
   }
  };
  if(!takes&&loading){
@@ -4440,15 +4681,15 @@ function cueDub(index,x,y,delay,scope){
  const [a,b,c]=dubParts(role()).map(p=>p[0]);
  const pan=x*1.53,rate=(1-y*.47)*[1.02,.96,1.1,.88][index];
  const fire=(k,unit,speed,wait,len,stage,pos=pan)=>playCut(k,pos,unit,speed,delay+wait,stage,len,scope);
- const pr=VOL.pr*profiles[mixIndex].touch,tx=VOL.tx*profiles[mixIndex].bed,tail=VOL.detail*profiles[mixIndex].detail;
+ const kit=mixSettings(role()),wait=kit.wait/1000;
+ const pr=kit.gains[0]*VOL.pr*profiles[mixIndex].touch,tx=kit.gains[1]*VOL.tx*profiles[mixIndex].bed,tail=kit.gains[2]*VOL.detail*profiles[mixIndex].detail;
  if(index===0||index===2)fire(a,.92*pr,rate,0,.204,'touch');
  if(index===1||index===2)fire(b,(index===1?.88:.54)*tx,rate,index===1?0:.063,.31,'yield');
  if(index===3){
   fire(a,.58*pr,rate,0,.18,'touch');
   fire(b,1.04*tx,rate,.039,.328,'yield',-pan*.63);
-  // Give the punchline its own space, especially after a dense wet core.
-  fire(c,1.04*tail,.97-y*.36,.397,.68,'tail',pan*.6);
-  if(c==='honk')fire(c,.75*tail,.69,.628,.36,'tail',-.31);
+  fire(c,1.04*tail,.97-y*.36,wait,.68,'tail',pan*.6);
+  if(c==='honk')fire(c,.75*tail,.69,wait+.231,.36,'tail',-.31);
  }
 }
 function tomatoHit(i,x,y,t){
@@ -4456,8 +4697,6 @@ function tomatoHit(i,x,y,t){
  dub.hits.push({ms:t-dub.origin,x,y});
  if(i===3&&dub.hits.length===4){
   dub.take=dub.hits.slice();title($('dubPlay'),'重放刚才的四下');
-  // A fast first round may end before the sample sheet arrives; only replay
-  // while the original touch is still recent and the user has not moved on.
   if(!takes&&loading&&!muted&&!localClips.has(slot())){
    const token=dub.id;
    loading.then(()=>{
@@ -4471,7 +4710,7 @@ function tomatoHit(i,x,y,t){
  dubPulse(i,t);
 }
 function dubPulse(i,t){
- if(i===3){dub.splitAt=t;dub.flash=[t+125,t+345,t+1040]}
+ if(i===3){dub.splitAt=t;dub.tailTime=t+mixSettings(role()).wait;dub.flash=[t+125,t+345,dub.tailTime+642]}
  else dub.flash[i===1?1:0]=t+166;
 }
 function dubFrame(t){
@@ -4482,7 +4721,8 @@ function dubFrame(t){
    const at=a.t+a.steps[a.i].ms;
    if(a.solo>=0)dub.flash[a.solo]=at+460;
    else{
-    dubPulse(a.i,at);act.pulse=at;
+    if(bitsByRole[id])flashBit(id,a.steps[a.i].n,at);else dubPulse(a.i,at);
+    act.pulse=at;
     if(!id&&a.i===3)say(verdict(),at,1900);
    }
    a.i++;
@@ -4491,12 +4731,11 @@ function dubFrame(t){
  }
  for(let i=0;i<3;i++){
   const node=$('cuts').children[i];
-  const on=(dub.flash[i]>t&&(i!==2||t>dub.splitAt+370||a?.solo===2))||
+  const on=(dub.flash[i]>t&&(i!==2||t>dub.tailTime||a?.solo===2))||
    (id!==0&&held&&(i===0?!detail?.yielded:i===1&&detail?.yielded));
   if(node.hasAttribute('data-on')!==!!on)node.toggleAttribute('data-on',!!on);
  }
 }
-// Offset actual pieces of the current print. The cross-shaped cut leaves paper seams.
 function drawCase(t,img){
  const ms=t-dub.splitAt;
  if(reduced||ms<0||ms>1540)return false;
@@ -4518,9 +4757,9 @@ function drawCase(t,img){
   ctx.drawImage(img,x*img.naturalWidth,y*img.naturalHeight,sw*img.naturalWidth,sh*img.naturalHeight,-sw*w/2,-sh*h/2,sw*w,sh*h);
   ctx.restore();
  }
- if(ms>375){
-  const key=dubValues(0)[2],text=['嘎？！','噗——','滴。','呼噜…','干杯！','啪叽！'][key];
-  const f=clamp((ms-375)/128),size=clamp(S*.113,19,53);
+ if(t>dub.tailTime){
+  const key=dubValues(0)[2],text=['嘎？！','噗——','滴。','呼噜…','干杯！','啪叽！','咔啦','轰！','嘶啦','啵！','哇！','咣！','嗝！'][key];
+  const f=clamp((t-dub.tailTime)/128),size=clamp(S*.113,19,53);
   ctx.translate(0,-h*.108);ctx.rotate(-.14);ctx.scale(f*distance,f*distance);
   ctx.font='900 '+size+'px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const tw=ctx.measureText(text).width+size*.6;
@@ -4529,6 +4768,252 @@ function drawCase(t,img){
   ctx.fillStyle='#211d1c';ctx.fillText(text,0,1);
  }
  ctx.restore();return true;
+}
+
+const bitsByRole={
+ 1:{names:['敲击','积攒','破功'],base:['knock','clink','squeak'],times:[0,213,418,595,771]},
+ 2:{names:['外皮','口供','破防'],base:['flake','tear','wail'],times:[0,421,829]},
+ 3:{names:['瓜皮','盲盒','揭晓'],base:['knock','mystery','splat'],times:[0,186,371,558,760,1010]},
+ 7:{names:['点火','引擎','熄火'],base:['cloth','motor','stall'],times:[0,359,725]}
+};
+const loot=[['ice','冰镇瓜'],['ratchet','发条瓜'],['crush','薯片瓜'],['clink','玻璃瓜'],['fizz','汽水瓜']];
+function resetBit(){
+ Object.assign(act,{rpm:0,lastRev:-1e5,tagTime:-1e5,tag:'',strikes:0,streak:0,stalled:false,riff:[]});
+ if(role()===3){
+  if(!act.box||!scars[variant()]){
+   if(act.box)dub.patterns.delete(3);
+   act.box=varied('box',loot);
+  }
+  const link=query.get('box');
+  if(link&&loot.some(v=>v[0]===link)){
+   act.box=loot.find(v=>v[0]===link);recentCuts.set('box',loot.indexOf(act.box));query.delete('box');
+  }
+ }
+}
+function materialAt(id,i){
+ const name=dubParts(id)[i][0];
+ return name==='mystery'?(act.box||loot[0])[0]:name;
+}
+function meritHit(x,y,t,elapsed){
+ if(elapsed>1120||act.strikes>=5){
+  act.strikes=0;act.streak=0;
+ }
+ act.strikes++;act.pulse=t;
+ act.streak=elapsed<285?act.streak+1:0;
+ bitHit(1,act.strikes,x,y,t,act.streak>=2);
+ if(act.strikes===5)scatterInk(t);
+}
+function revCat(x,y,t){
+ if(act.stalled&&t-act.lastRev<740)return;
+ if(act.stalled||t-act.lastRev>2300){act.count=0;act.stalled=false}
+ act.count=Math.min(3,act.count+1);
+ act.rpm=clamp(act.rpm+(t-act.lastRev<650?.455:.348));
+ act.lastRev=t;
+ act.stalled=act.rpm>.96;
+ if(act.count===3)act.win=t;
+ bitHit(7,act.count,x,y,t,act.stalled);
+}
+function idleCat(t,dt){
+ const delta=t-act.lastRev;
+ if(delta>(act.stalled?230:360))act.rpm=Math.max(0,act.rpm-dt*(act.stalled?3.6:.46));
+}
+function bitHit(id,n,x,y,t,fast=false){
+ const end=n===goals[id],tag=(text,line)=>{
+  act.tag=text;act.tagTime=t;
+  if(line)say(line,t,end?2160:920);
+ };
+ if(id===1){
+  tag(end?(fast?'功德清零':'功德 +5'):'功德 +'+n,end?(fast?'施主，你急了。':'已到账，概不退款。'):fast?'快敲冒烟了。':'心诚则灵。');
+ }else if(id===2){
+  tag(['拒绝回答','我招了','都是蒜干的！'][n-1],['我嘴很严。','我只说一点。','我和蒜不熟，真的。'][n-1]);
+ }else if(id===3){
+  const name=dubParts(3)[1],prize=name[0]==='mystery'?act.box[1]:name[1]+'瓜';
+  tag(end?prize:'?'.repeat(1+n%3),end?'开到了：'+prize:n===3?'再听一耳朵。':'里面有动静。');
+ }else{
+  tag(fast?'熄火！':n+' 挡',fast?'猫已抛锚。':end?'这速度，刚刚好。':'再撸一挡。');
+ }
+ const event={n,x,y,fast,ms:0};
+ if(n===1||!act.riff||act.riff.length!==n-1){act.riff=[];act.firstBeat=t}
+ event.ms=Math.min(1150+(act.riff.at(-1)?.ms||0),Math.max(0,t-act.firstBeat));
+ act.riff.push(event);
+ if(end&&act.riff.length===goals[id])dub.patterns.set(id,act.riff.slice());
+ bitScore(id,event,0,'bit');
+ flashBit(id,n,t);
+}
+function flashBit(id,n,t){
+ const end=n===goals[id];
+ dub.flash[0]=t+122;
+ if(id!==1||n%2===0||end)dub.flash[1]=t+238;
+ if(end){dub.tailTime=t+mixSettings(id).wait;dub.flash[2]=dub.tailTime+531}
+}
+function bitScore(id,{n,x,y,fast},delay,scope){
+ const kit=mixSettings(id),mix=profiles[mixIndex],end=n===goals[id];
+ const pan=clamp(x*1.52,-.76,.76);
+ const gain=[VOL.pr*mix.touch,VOL.tx*mix.bed,VOL.detail*mix.detail];
+ const fire=(i,power,ratio,offset,len,k=materialAt(id,i),pos=pan)=>{
+  const v=playCut(k,pos,power*kit.gains[i]*gain[i],ratio,delay+offset,['touch','yield','tail'][i],len,scope);
+  if(v&&id===7&&i===1&&k==='rev'){
+   const at=v.at+Math.min(len*.72,.38);
+   v.src.playbackRate.exponentialRampToValueAtTime(fast?.64:Math.min(1.78,ratio+.21),at);
+  }
+ };
+ const wait=kit.wait/1000;
+ if(id===1){
+  fire(0,1.12,1-y*.32+n*.026,0,.22);
+  if(n%2===0||end)fire(1,end?.69:.39,1+n*.047,.073,.24,undefined,-pan*.7);
+  if(end)fire(2,fast?1.04:.78,fast?.81:1.33,wait,fast?.64:.29);
+ }else if(id===2){
+  fire(0,.72,1.22-n*.09,0,.205);
+  fire(1,.68+.126*n,.75+n*.175,.066,.25);
+  if(!end)fire(2,.36+.105*n,1.33-.12*n,.103,.085+.076*n,materialAt(id,2)==='wail'?(n===1?'hiccup':'sob'):materialAt(id,2),-pan);
+  else fire(2,1.02,.77,wait,.69,undefined,-pan*.55);
+ }else if(id===3){
+  fire(0,.96,1.22-.07*n,0,.17);
+  fire(1,end?1.02:.22+.048*n,.8+.052*n,.056,end?.54:.091+.014*n,undefined,-pan*.58);
+  if(end)fire(2,.95,.91,wait,.52);
+ }else if(id===7){
+  fire(0,.49,.81+.12*n,0,.19);
+  if(materialAt(7,1)==='motor')motorVoice(delay+.025,scope,.79*gain[1]*kit.gains[1],pan,(.65+n*.33)*mix.pitch,fast&&end);
+  else fire(1,.98,.64+n*.269,.052,fast?.36:.53);
+  if(end)fire(2,fast?.96:.62,fast?.83:1.26,wait,fast?.49:.27);
+ }
+}
+function drawBit(id,t){
+ if(!bitsByRole[id])return;
+ const dt=t-act.tagTime,live=dt>=0&&dt<1240;
+ if(!live&&!(id===7&&act.rpm>.04))return;
+ ctx.save();ctx.beginPath();ctx.rect(0,topY,W,bottomY-topY);ctx.clip();
+ ctx.translate(X,Y);
+ const r=S*.46,age=reduced?1:clamp(dt/245);
+ if(id===7){
+  const torque=act.rpm;
+  ctx.lineWidth=Math.max(3,S*.016);
+  for(let i=0;i<18;i++){
+   ctx.beginPath();
+   ctx.arc(0,0,r,3.95+i*.083,4.007+i*.083);
+   ctx.strokeStyle=i>=torque*18?'#7774':i>12?'#e93d26':'#1642b3';ctx.stroke();
+  }
+ }
+ if(live){
+  ctx.save();ctx.globalAlpha=clamp((1240-dt)/266);
+  if(id===2&&!reduced){
+   for(const side of [-1,1]){
+    ctx.fillStyle='#267df3';
+    for(let k=0;k<3;k++){
+     const q=clamp((dt-k*87)/690);
+     if(q<=0||q>=1)continue;
+     ctx.beginPath();ctx.ellipse(side*S*(.13+.32*q),S*(-.08+.51*q*q),S*.018,S*.045,.45*side,0,tau);ctx.fill();
+    }
+   }
+  }
+  if(id===3&&!reduced&&act.tag.indexOf('瓜')>=0){
+   for(let i=0;i<13;i++){
+    ctx.save();ctx.rotate(tau*i/13);ctx.translate(0,-r*age);
+    ctx.fillStyle=['#f44727','#035f46','#fbb600'][i%3];
+    ctx.fillRect(-S*.012,0,S*.024,S*(.04+.04*(i%2)));ctx.restore();
+   }
+  }
+  const size=clamp(S*.077,15,35);
+  ctx.font='900 '+size+'px "Microsoft YaHei",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const width=ctx.measureText(act.tag).width+size*.88;
+  ctx.translate(Math.min(W/2-width/2-17,S*.272),Math.max(topY-Y+size*1.25,-S*(id===7?.27:.32)-age*S*.047));
+  ctx.rotate(-.098);ctx.scale(.78+.22*age,.78+.22*age);
+  ctx.fillStyle='#221d1e';ctx.fillRect(-width/2+3,-size*.78+4,width,size*1.56);
+  ctx.fillStyle='#ffcf26';ctx.fillRect(-width/2,-size*.78,width,size*1.56);
+  ctx.fillStyle='#211e22';ctx.fillText(act.tag,0,0);
+  ctx.restore();
+ }
+ ctx.restore();
+}
+
+const partLabel=(id,i)=>bitsByRole[id]?.names[i]||cutNames[i];
+function mixSettings(id){
+ if(dub.kits.has(id))return dub.kits.get(id);
+ const stored=data.get('dubMix:'+id,null),link=query.get('mix')?.split('.').map(Number);
+ const kit={gains:[1,1,1],locks:[false,false,false],wait:id===7?310:400};
+ const values=link?.length===5&&link[0]===id?link.slice(1):stored?.values;
+ if(Array.isArray(values)&&values.length===4&&values.every((v,i)=>Number.isInteger(v)&&(i===3?v>=100&&v<=810:v>=0&&v<=140))){
+  kit.gains=values.slice(0,3).map(x=>x/100);kit.wait=values[3];
+ }
+ if(Array.isArray(stored?.locks)&&stored.locks.length===3)kit.locks=stored.locks.map(Boolean);
+ dub.kits.set(id,kit);return kit;
+}
+function commitMix(id){
+ const kit=mixSettings(id);
+ data.set('dub:'+id,dubValues(id));
+ data.set('dubMix:'+id,{values:[...kit.gains.map(x=>Math.round(x*100)),kit.wait],locks:kit.locks});
+ if(query.has('dub')||query.has('mix')){
+  for(const k of ['dub','mix','beat','riff'])query.delete(k);
+  try{history.replaceState(null,'',location.pathname+'?'+query)}catch{}
+ }
+ syncDub();
+}
+function rememberMix(id){
+ const kit=mixSettings(id);
+ kit.undo={notes:[...dubValues(id)],gains:[...kit.gains],wait:kit.wait};
+}
+function showMixer(){
+ const id=role(),kit=mixSettings(id);
+ $('mixTitle').textContent=$('name').textContent;
+ $('mixUndo').disabled=!kit.undo;
+ $('mixRows').replaceChildren();
+ const slider=(parent,i,label)=>{
+  const s=el('input'),out=el('output'),wait=i===3;
+  s.type='range';s.min=wait?100:0;s.max=wait?810:140;s.step=wait?10:5;
+  s.value=wait?kit.wait:Math.round(kit.gains[i]*100);
+  s.setAttribute('aria-label',label);
+  const display=()=>out.value=s.value+(wait?' ms':'%');
+  display();
+  let changed=false;
+  s.oninput=()=>{
+   if(!changed)rememberMix(id);changed=true;display();
+   if(wait)kit.wait=+s.value;else kit.gains[i]=+s.value/100;
+  };
+  s.onchange=()=>{changed=false;commitMix(id);$('mixUndo').disabled=false;playDub(wait?-1:i)};
+  parent.append(s,out);
+ };
+ for(let i=0;i<3;i++){
+  const row=el('div'),label=partLabel(id,i),head=el('div'),grid=el('div');
+  head.className='mixLane';grid.className='mixKeys';
+  const lock=$('lockTemplate').content.firstElementChild.cloneNode(true);
+  title(lock,(kit.locks[i]?'解锁':'锁定')+label);pressed(lock,kit.locks[i]);
+  lock.onclick=()=>{kit.locks[i]=!kit.locks[i];commitMix(id);showMixer()};
+  head.append(lock,el('b',label));slider(head,i,label+'音量');
+  choiceList(id,i).forEach(([key,name],j)=>{
+   const b=el('button',name);pressed(b,dubValues(id)[i]===j);
+   b.disabled=kit.locks[i]&&dubValues(id)[i]!==j;
+   b.onclick=()=>{
+    if(dubValues(id)[i]!==j){rememberMix(id);dubValues(id)[i]=j;commitMix(id);showMixer()}
+    playDub(i);
+   };
+   grid.append(b);
+  });
+  row.append(head,grid);$('mixRows').append(row);
+ }
+ const gap=el('div');gap.className='mixLane';
+ gap.append(el('b','结尾停顿'));slider(gap,3,'结尾停顿');$('mixRows').append(gap);
+ $('mixRoll').disabled=kit.locks.every(Boolean);
+}
+function openMixer(){
+ if(localClips.has(slot())){notice('请先移除本地录音');return}
+ clearInput();sound();showMixer();$('mixer').showModal();
+}
+function initMixer(){
+ $('mixOpen').onclick=openMixer;
+ $('mixListen').onclick=()=>dub.play?.solo===-1?stopDub():playDub();
+ $('mixRoll').onclick=()=>{editDub(-1);showMixer()};
+ $('mixUndo').onclick=()=>{
+  const id=role(),kit=mixSettings(id),prev=kit.undo;if(!prev)return;
+  rememberMix(id);dub.edits.set(id,prev.notes);kit.gains=prev.gains;kit.wait=prev.wait;
+  commitMix(id);showMixer();playDub();
+ };
+ $('mixReset').onclick=()=>{
+  const id=role(),kit=mixSettings(id);rememberMix(id);
+  dub.edits.set(id,dubDefault(id));kit.gains=[1,1,1];kit.wait=id===7?310:400;kit.locks.fill(false);
+  commitMix(id);showMixer();playDub();
+ };
+ $('mixer').onclose=stopDub;
 }
 
 const el=(name,content)=>{const e=document.createElement(name);if(content)e.textContent=content;return e};
