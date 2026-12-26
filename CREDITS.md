@@ -1,6 +1,6 @@
-# Puff! ASMR · 场景版声音来源
+# Puff! ASMR · 番茄碎尸案 · 声音来源
 
-本版新增的 15 条拟音取自 Freesound 的 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 录音。左侧是作品中的材料名，链接指向原作。表中的材料是声音设计用的比喻，例如碎糖壳使用了干蛋壳录音，并非所有声音都来自实物捏捏。
+本版使用以下 18 个来源的拟音，取自 Freesound 的 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 录音。左侧是作品中的材料名，链接指向原作。表中的材料是声音设计用的比喻，例如碎糖壳使用了干蛋壳录音，并非所有声音都来自实物捏捏。
 
 1. 碎糖壳 · [egg - shell crunch - wide - dried 02.wav by Anthousai](https://freesound.org/people/Anthousai/sounds/336617/)
 2. 一掰两半 · [Egg shell crunching by greenlinker](https://freesound.org/people/greenlinker/sounds/757512/)
@@ -17,5 +17,8 @@
 13. 湿胶脱手 · [Rubber Mask Stretch, Wet.wav by bmacphail](https://freesound.org/people/bmacphail/sounds/569533/)
 14. 绒布拂过 · [Soft Fabric Rustle by IENBA](https://freesound.org/people/IENBA/sounds/850705/)
 15. 低低呼噜 · [Mozza the cat (purring close mic.) by pitchtwit](https://freesound.org/people/pitchtwit/sounds/182854/)
+16. 冰裂 · [Ice Crack 1.wav by ecfike](https://freesound.org/people/ecfike/sounds/177213/)
+17. 漏气 · [Rubber Stretch Rip 1.wav by mickdow](https://freesound.org/people/mickdow/sounds/253327/)
+18. 碰杯 · [Glass Tapped By Fingernail.wav by RutgerMuller](https://freesound.org/people/RutgerMuller/sounds/51038/)
 
-选段经剪辑、重采样与音量处理后，与旧版的 9 个角色短音一起打包。触碰、蓄压、破裂、揉动与回弹由手势实时驱动；四个场景的环境层为声音设计与空间模拟，并非四处实地录音。以上许可仅指所列原始素材。
+果肉取自第 6 条的另外两次揉动，爆浆取自第 8 条的三次不同挤压。上述 23 个选段来自公开 HQ 试听文件，并非原始无损录音。选段经剪辑、重采样和电平调整后，与旧版 9 个角色短音一起打包。表中的许可仅指所列原始素材。
